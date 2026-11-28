@@ -352,8 +352,8 @@ class BrandProfileAIController extends Controller
                             ],
                         ],
 
-                        'temperature' => 0.2,
-                    ]
+'temperature' => 0.2,
+'max_completion_tokens' => 12000,                    ]
                 );
 
             if (!$groqResponse->successful()) {
@@ -366,9 +366,24 @@ class BrandProfileAIController extends Controller
             /*
              * قراءة استجابة النموذج.
              */
+            $finishReason = $groqResponse->json(
+                'choices.0.finish_reason'
+            );
+            
             $content = $groqResponse->json(
                 'choices.0.message.content'
             );
+            
+            Log::info('Brand Profile AI Response Status', [
+                'finish_reason' => $finishReason,
+                'usage' => $groqResponse->json('usage'),
+            ]);
+            
+            if ($finishReason === 'length') {
+                throw new \RuntimeException(
+                    'AI response was truncated because the output token limit was reached.'
+                );
+            }
             Log::info('Brand Profile AI Raw Response', [
                 'content' => $content,
             ]);
