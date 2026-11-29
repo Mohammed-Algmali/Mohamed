@@ -145,6 +145,43 @@ class BrandProfileController extends Controller
     }
 
     /**
+     * حفظ مسودة قسم دون اعتمادها.
+     */
+    public function saveDraft(Request $request)
+    {
+        $validated = $request->validate([
+            'section' => ['required', 'string', 'in:basic_info,vision_mission_values,visual_identity,personality,communication,positioning,goals'],
+            'fields' => ['required', 'array'],
+            'fields.*' => ['nullable', 'string', 'max:12000'],
+        ]);
+
+        $section = $validated['section'];
+        $fields = array_intersect_key(
+            $validated['fields'],
+            array_flip(self::SECTION_FIELDS[$section])
+        );
+
+        $fields = array_replace(array_fill_keys(self::SECTION_FIELDS[$section], ''), $fields);
+        $fields = array_map(
+            static fn ($value) => is_string($value) ? trim($value) : '',
+            $fields
+        );
+
+        $workspace = $this->getWorkspace();
+        $brand = Brand::firstOrCreate(['workspace_id' => $workspace->id]);
+        $profileData = $brand->profile_data ?? [];
+        $profileData[$section] = $fields;
+        $brand->profile_data = $profileData;
+        $brand->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم حفظ مسودة القسم.',
+            'data' => ['section' => $section, 'saved_at' => now()->toISOString()],
+        ]);
+    }
+
+    /**
      * اعتماد قسم واحد وحفظ بياناته.
      */
     public function approve(Request $request, string $section)
@@ -163,6 +200,12 @@ class BrandProfileController extends Controller
         $fields = array_intersect_key(
             $validated['fields'],
             array_flip($allowedFields)
+        );
+
+        $fields = array_replace(array_fill_keys($allowedFields, ''), $fields);
+        $fields = array_map(
+            static fn ($value) => is_string($value) ? trim($value) : '',
+            $fields
         );
 
         $missingFields = [];
@@ -199,6 +242,35 @@ class BrandProfileController extends Controller
             $approvedProfile = $brand->approved_profile ?? [];
             $sectionStatus = $brand->section_status ?? [];
 
+            $approvedFields = $approvedProfile[$section]['data'] ?? null;
+            if (is_array($approvedFields)) {
+                $approvedFields = array_replace(
+                    array_fill_keys(self::SECTION_FIELDS[$section], ''),
+                    array_intersect_key(
+                        $approvedFields,
+                        array_flip(self::SECTION_FIELDS[$section])
+                    )
+                );
+                $approvedFields = array_map(
+                    static fn ($value) => is_string($value) ? trim($value) : '',
+                    $approvedFields
+                );
+            }
+
+            $profileData[$section] = $fields;
+
+            if ($approvedFields === $fields && ($sectionStatus[$section]['status'] ?? null) === 'approved') {
+                $brand->profile_data = $profileData;
+                $brand->save();
+
+                return [
+                    'section' => $section,
+                    'profile_version' => (int) $brand->profile_version,
+                    'approved_at' => $sectionStatus[$section]['approved_at'] ?? null,
+                    'unchanged' => true,
+                ];
+            }
+
             $newVersion = ((int) $brand->profile_version) + 1;
             $approvedAt = now()->toISOString();
 
@@ -228,6 +300,7 @@ class BrandProfileController extends Controller
                 'section' => $section,
                 'profile_version' => $newVersion,
                 'approved_at' => $approvedAt,
+                'unchanged' => false,
             ];
         });
 

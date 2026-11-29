@@ -17,7 +17,14 @@
 
 <div id="brand-profile-page"
      data-ai-url="{{ $aiUrl }}"
+     data-report-url="{{ route('brand-report.show') }}"
+     data-draft-save-url="{{ route('brand-profile.draft.save') }}"
+     data-profile-data='@json($brand->profile_data ?? [])'
+     data-approved-profile='@json($brand->approved_profile ?? [])'
      data-approval-urls='@json($approvalUrls)'
+     data-assets-store-url="{{ route('brand-profile.assets.store') }}"
+     data-assets-index-url="{{ route('brand-profile.assets.index') }}"
+     data-assets-approval-url="{{ route('brand-profile.assets.approval', ['asset' => '__ASSET__']) }}"
      data-workspace-id="{{ $workspaceId }}"
      data-csrf-token="{{ csrf_token() }}">
 

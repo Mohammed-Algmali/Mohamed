@@ -43,7 +43,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
-                <span class="text-xs font-extrabold text-pink-600 bg-pink-50 px-3 py-1 rounded-full">Brand Intelligence • بناء الحمض النووي للعلامة التجارية</span>
+                <span class="text-xs font-extrabold text-pink-600 bg-pink-50 px-3 py-1 rounded-full"> بيانات تجريبيه ولا تعكس واقع قاعده البياناتBrand Intelligence • بناء الحمض النووي للعلامة التجارية</span>
                 <h2 class="text-2xl font-extrabold text-misbar-navy mt-2">إعداد وتخصيص ملف العلامة التجارية (Brand DNA)</h2>
                 <p class="text-xs text-slate-500 mt-1">أدخل بيانات علامتك التجارية أو ولّدها بالذكاء الاصطناعي ثم راجعها واحفظها لمواءمة جميع الوحدات تلقائياً.</p>
             </div>
